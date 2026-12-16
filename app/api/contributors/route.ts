@@ -3,9 +3,43 @@ import { randomUUID } from "node:crypto";
 import { deleteRecord, readCollection, updateRecord, appendRecord } from "@/lib/database";
 import { isAdminRequest, unauthorizedResponse } from "@/lib/admin-auth";
 import type { Contributor } from "@/lib/types";
+import fallbackContributors from "@/data/contributors.json";
+import { getOrganizationContributors } from "@/lib/github-contributors";
 
 export async function GET() {
-  return NextResponse.json(await readCollection<Contributor>("contributors"));
+  let storedContributors: Contributor[] = fallbackContributors;
+  try {
+    const contributors = await readCollection<Contributor>("contributors");
+    if (contributors.length) storedContributors = contributors;
+  } catch (error) {
+    console.error("Failed to load contributors from the database; using bundled fallback data.", error);
+  }
+
+  try {
+    const githubContributors = await getOrganizationContributors();
+    const storedByLogin = new Map(
+      storedContributors.map((contributor) => [
+        contributor.github.replace(/\/$/, "").split("/").pop()?.toLowerCase(),
+        contributor,
+      ]),
+    );
+    const githubLogins = new Set(githubContributors.map((contributor) => contributor.name.toLowerCase()));
+    const mergedContributors = githubContributors.map((contributor) => {
+      const stored = storedByLogin.get(contributor.name.toLowerCase());
+      return stored ? { ...contributor, ...stored, contributions: contributor.contributions } : contributor;
+    });
+
+    return NextResponse.json([
+      ...mergedContributors,
+      ...storedContributors.filter((contributor) => {
+        const login = contributor.github.replace(/\/$/, "").split("/").pop()?.toLowerCase();
+        return !login || !githubLogins.has(login);
+      }),
+    ]);
+  } catch (error) {
+    console.error("Failed to load GitHub organization contributors; using stored profiles.", error);
+    return NextResponse.json(storedContributors satisfies Contributor[]);
+  }
 }
 
 export async function POST(request: Request) {

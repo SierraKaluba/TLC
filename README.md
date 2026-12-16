@@ -50,6 +50,8 @@ Ouvrez [http://localhost:3000](http://localhost:3000). La racine redirige vers `
 
 Le seul fichier de modèle est [`.env.example`](./.env.example). Le fichier local `.env.local` est ignoré par Git.
 
+L’annuaire des contributeurs agrège les comptes ayant contribué aux dépôts publics de l’organisation `Tradition-Learning-Community`. `GITHUB_ORGANIZATION` permet de choisir une autre organisation. `GITHUB_TOKEN` est facultatif et reste côté serveur ; il augmente la limite d’appels à l’API GitHub.
+
 | Variable | Obligatoire | Utilité |
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | Pour se connecter à `/admin` | Mot de passe administrateur. Choisissez une valeur longue et unique. |
