@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Download, FileUp, X } from "lucide-react";
+import FeedbackMessage from "@/components/feedback-message";
 
 type ImportButtonProps = {
   type: string;
@@ -132,8 +133,8 @@ export default function ImportButton({ type, sample, onImported }: ImportButtonP
         <input ref={inputRef} type="file" accept=".json,.csv,application/json,text/csv" className="sr-only" onChange={(event) => readFile(event.target.files?.[0])} />
         <button type="button" onClick={() => inputRef.current?.click()} className="mt-3 w-full rounded-xl border border-dashed border-white/15 px-3 py-3 text-left text-sm text-slate-300 transition hover:border-[#d4af37]/40 hover:bg-white/[0.02]">{fileName || "Choisir un fichier .json ou .csv"}<span className="mt-1 block text-xs text-slate-500">Jusqu’à 5 Mo · 500 lignes max</span></button>
         {records.length > 0 && <div className="mt-3 rounded-xl bg-white/[0.03] p-3"><p className="text-xs font-medium text-slate-200">Aperçu · {records.length} ligne{records.length === 1 ? "" : "s"}</p><div className="mt-2 space-y-1.5">{records.slice(0, 3).map((record, index) => <p key={index} className="truncate text-xs text-slate-500">{String(record.title ?? record.name ?? Object.values(record)[0] ?? "Élément")}</p>)}{records.length > 3 && <p className="text-xs text-slate-600">et {records.length - 3} autre(s)…</p>}</div><button type="button" onClick={importRecords} disabled={busy} className="mt-3 w-full rounded-xl bg-[#d4af37] px-3 py-2.5 text-sm font-semibold text-[#14110a] transition hover:bg-[#efd779] disabled:opacity-50">{busy ? "Importation…" : `Importer ${records.length} élément${records.length === 1 ? "" : "s"}`}</button></div>}
-        {error && <p role="alert" className="mt-3 rounded-lg border border-red-400/20 bg-red-950/30 p-2.5 text-xs text-red-200">{error}</p>}
-        {success && <p role="status" className="mt-3 rounded-lg border border-emerald-400/20 bg-emerald-950/20 p-2.5 text-xs text-emerald-200">{success}</p>}
+        {error && <div className="mt-3"><FeedbackMessage kind="error" message={error} theme="dark" /></div>}
+        {success && <div className="mt-3"><FeedbackMessage kind="success" message={success} theme="dark" /></div>}
       </div>}
     </div>
   );

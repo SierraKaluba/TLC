@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import "../../join/membership.css";
+import FeedbackMessage from "@/components/feedback-message";
 
 export default function MemberLogin() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function MemberLogin() {
       <form onSubmit={submit} className="tlc-member-login-form">
         <label>Adresse e-mail<input type="email" name="email" required autoComplete="email" /></label>
         <label>Mot de passe<input type="password" name="password" required autoComplete="current-password" /></label>
-        {error && <p className="tlc-member-error" role="alert">{error}</p>}
+        {error && <FeedbackMessage kind="error" message={error} />}
         <button type="submit" disabled={busy} className="button button-gold">{busy ? "Connexion…" : "Se connecter"}</button>
         <p className="tlc-member-help">Pas encore de compte ? <Link href="/join">Rejoindre TLC</Link>. Si vous ne pouvez plus accéder à votre compte, <Link href="/contact">contactez l’équipe</Link>.</p>
       </form>

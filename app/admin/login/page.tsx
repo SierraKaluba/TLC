@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import FeedbackMessage from "@/components/feedback-message";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,21 +16,25 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-
-    const response = await fetch("/api/admin/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
-
-    if (response.ok) {
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (!response.ok) {
+        setError(response.status === 429
+          ? "Trop de tentatives. Attendez quelques minutes avant de réessayer."
+          : "Mot de passe incorrect ou administration non configurée.");
+        return;
+      }
       setPassword("");
       router.push("/admin/data");
-    } else {
-      setError("Mot de passe incorrect ou administration non configurée");
+    } catch {
+      setError("Connexion impossible pour le moment. Vérifiez votre connexion puis réessayez.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   return (
@@ -49,11 +54,7 @@ export default function LoginPage() {
             Connectez-vous pour accéder au tableau de bord
           </p>
 
-          {error && (
-            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/30 dark:bg-red-950/30 dark:text-red-400">
-              {error}
-            </div>
-          )}
+          {error && <div className="mb-6"><FeedbackMessage kind="error" message={error} theme="dark" /></div>}
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { memberInterests, memberProfiles } from "@/lib/membership";
 import "@/app/join/membership.css";
+import FeedbackMessage from "@/components/feedback-message";
 
 export default function MembershipForm() {
   const [submitting, setSubmitting] = useState(false);
@@ -69,7 +70,7 @@ export default function MembershipForm() {
     </div>
     <label className="tlc-member-consent"><input type="checkbox" name="consent" required/><span>J'accepte que TLC conserve ces informations pour traiter mon adhésion et gérer mon compte.</span></label>
     <div className="tlc-member-honey" aria-hidden="true"><label>Website<input name="website" type="text" tabIndex={-1} autoComplete="off"/></label></div>
-    {error && <p className="tlc-member-error" role="alert">{error}</p>}
+    {error && <FeedbackMessage kind="error" message={error} />}
     <button type="submit" disabled={submitting} className="button button-gold tlc-member-submit">{submitting ? "Enregistrement…" : "Créer mon compte TLC"}</button>
     <p className="tlc-member-help">Déjà inscrit ? <Link href="/member/login">Se connecter</Link>. Votre inscription est soumise à validation par TLC ; les informations du compte ne sont pas rendues publiques.</p>
   </form>;

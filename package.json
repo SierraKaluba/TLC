@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run --pool=forks --poolOptions.forks.singleFork --no-file-parallelism && node scripts/test-database.cjs",
-    "backup": "node scripts/backup-database.mjs"
+    "backup": "node scripts/backup-database.mjs",
+    "migrate:supabase": "node --env-file=.env.local scripts/migrate-to-supabase.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PublicMember, MemberStatus } from "@/lib/membership";
 import { memberInterests, memberProfiles } from "@/lib/membership";
+import FeedbackMessage from "@/components/feedback-message";
 
 const statusLabels: Record<MemberStatus, string> = {
   pending: "En attente", approved: "Membre actif", rejected: "Refusée",
@@ -61,8 +62,8 @@ export default function MembershipAdminPage() {
       {([["pending",`En attente (${count("pending")})`],["approved",`Actifs (${count("approved")})`],["rejected",`Refusés (${count("rejected")})`],["all",`Tous (${applications.length})`]] as const).map(([value,label]) => <button key={value} onClick={() => setFilter(value)} className={`rounded-full px-4 py-2.5 text-sm font-semibold border ${filter===value?"bg-[#06142d] text-white border-[#06142d]":"bg-white border-slate-200 text-slate-800"}`}>{label}</button>)}
       <button onClick={() => void load()} disabled={loading} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm">Actualiser</button>
     </div>
-    {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}
-    {notice && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">{notice}</p>}
+    {error && <FeedbackMessage kind="error" message={error} />}
+    {notice && <FeedbackMessage kind="success" message={notice} />}
     {loading ? <p>Chargement des demandes…</p> : shown.length === 0 ? <p className="rounded-2xl border border-slate-200 bg-white p-6">Aucune demande dans cette catégorie.</p> : <div className="grid gap-4">
       {shown.map(item => <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">

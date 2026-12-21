@@ -13,7 +13,14 @@ function getClient() {
   if (client) return client;
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL must be configured for TLC");
-  client = postgres(url, { max: 5, idle_timeout: 20, connect_timeout: 10 });
+  const hostname = new URL(url).hostname;
+  const isSupabase = hostname.endsWith(".supabase.co") || hostname.endsWith(".supabase.com");
+  client = postgres(url, {
+    max: 5,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    ...(isSupabase ? { ssl: "require" as const } : {}),
+  });
   return client;
 }
 

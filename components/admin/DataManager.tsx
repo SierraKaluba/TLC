@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, X } from "lucide-react";
 import ImportButton from "@/components/admin/ImportButton";
+import ImageUploadField from "@/components/admin/ImageUploadField";
+import FeedbackMessage from "@/components/feedback-message";
 
 type RecordItem = { id?: string; title?: string; name?: string; [key: string]: unknown };
-type Field = { key: string; label: string; type?: "text" | "url" | "date" | "number" | "textarea" | "list" | "select"; options?: string[]; placeholder?: string };
+type Field = { key: string; label: string; type?: "text" | "url" | "date" | "number" | "textarea" | "list" | "select" | "image"; options?: string[]; placeholder?: string };
 
 const TEMPLATES: Record<string, { title: string; expected: string; tips: string[]; template: RecordItem }> = {
   contributors: { title: "Contributeurs", expected: "Nom et URL GitHub requis. L’image est facultative.", tips: ["Utilisez une URL GitHub complète."], template: { name: "", github: "https://github.com/username", avatar: "" } },
@@ -22,7 +25,7 @@ const FIELDS: Record<string, Field[]> = {
   contributors: [
     { key: "name", label: "Nom affiché", placeholder: "Ex. Alex Martin" },
     { key: "github", label: "Profil GitHub", type: "url", placeholder: "https://github.com/username" },
-    { key: "avatar", label: "Lien de l’image (facultatif)", type: "url", placeholder: "https://… ou /images/photo.jpg" },
+    { key: "avatar", label: "Photo du contributeur (facultatif)", type: "image" },
   ],
   profiles: [
     { key: "name", label: "Nom" }, { key: "role", label: "Rôle" },
@@ -57,7 +60,7 @@ const FIELDS: Record<string, Field[]> = {
     { key: "title", label: "Titre" }, { key: "excerpt", label: "R\u00e9sum\u00e9", type: "textarea" },
     { key: "body", label: "Contenu", type: "textarea" }, { key: "category", label: "Rubrique" },
     { key: "publishedAt", label: "Date de publication", type: "date" },
-    { key: "coverImage", label: "Image de couverture", type: "url", placeholder: "https:// or /images/" },
+    { key: "coverImage", label: "Image de couverture", type: "image" },
     { key: "status", label: "Publication", type: "select", options: ["draft", "published"] },
   ],
 };
@@ -81,6 +84,18 @@ export default function DataManager({ type }: { type: string }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [jsonError, setJsonError] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<RecordItem | null>(null);
+  const cancelDeleteRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!pendingDelete) return;
+    cancelDeleteRef.current?.focus();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPendingDelete(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [pendingDelete]);
 
   async function fetchItems() {
     setLoading(true);
@@ -180,14 +195,18 @@ export default function DataManager({ type }: { type: string }) {
     finally { setLoading(false); }
   }
 
-  async function remove(id?: string) {
-    if (!id || !confirm("Supprimer cet élément ?")) return;
+  async function removePending() {
+    const id = pendingDelete?.id;
+    if (!id) return;
     setLoading(true); setError(""); setSuccess("");
     try {
       const response = await fetch(`/api/data/${type}?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      if (!response.ok) throw new Error("Impossible de supprimer cet élément.");
-      await fetchItems(); setSuccess("Élément supprimé.");
-    } catch (caught) { setError(caught instanceof Error ? caught.message : "Erreur de suppression."); }
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error || "Impossible de supprimer cet élément.");
+      }
+      await fetchItems(); setSuccess("Élément supprimé."); setPendingDelete(null);
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Erreur de suppression."); setPendingDelete(null); }
     finally { setLoading(false); }
   }
 
@@ -200,8 +219,8 @@ export default function DataManager({ type }: { type: string }) {
         <div className="flex flex-wrap gap-2"><ImportButton type={type} sample={help.template} onImported={fetchItems} /><button onClick={startNew} className="rounded-xl bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#14110a] transition hover:bg-[#efd779]">Nouvel élément</button><button onClick={fetchItems} disabled={loading} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-100 disabled:opacity-50">Actualiser</button></div>
       </div>
 
-      {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</div>}
-      {success && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{success}</div>}
+      {error && <FeedbackMessage kind="error" message={error} />}
+      {success && <FeedbackMessage kind="success" message={success} />}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><div className="text-sm font-semibold text-slate-900">À propos des champs</div><p className="mt-1 text-sm text-slate-500">{help.expected}</p>{help.tips.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-500">{help.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>}</div>
 
@@ -211,8 +230,12 @@ export default function DataManager({ type }: { type: string }) {
 
           {FIELDS[type] ? <div className="grid gap-4 sm:grid-cols-2">{FIELDS[type].map((field) => {
             const value = form[field.key];
-            const wide = field.type === "textarea" || field.type === "list";
+            const wide = field.type === "textarea" || field.type === "list" || field.type === "image";
             const required = (REQUIRED_FIELDS[type] ?? []).includes(field.key);
+            if (field.type === "image") return <div key={field.key} className={`block text-xs font-medium text-slate-500 ${wide ? "sm:col-span-2" : ""}`}>
+              <span>{field.label}{required ? " *" : ""}</span>
+              <ImageUploadField value={typeof value === "string" ? value : ""} onChange={(next) => updateField(field.key, next)} />
+            </div>;
             return <label key={field.key} className={`block text-xs font-medium text-slate-500 ${wide ? "sm:col-span-2" : ""}`}>{field.label}{required ? " *" : ""}
               {field.type === "textarea" || field.type === "list" ? <textarea rows={field.type === "list" ? 3 : 4} required={required} value={field.type === "list" ? (Array.isArray(value) ? value.join("\n") : "") : String(value ?? "")} onChange={(event) => updateField(field.key, field.type === "list" ? event.target.value.split(/[\n,]/).map((entry) => entry.trim()).filter(Boolean) : event.target.value)} placeholder={field.placeholder || (field.type === "list" ? "Un élément par ligne" : "")} className={inputClass} />
                 : field.type === "select" ? <select value={String(value ?? field.options?.[0] ?? "")} onChange={(event) => updateField(field.key, event.target.value)} className={inputClass}>{field.options?.map((option) => <option key={option} value={option} className="bg-white">{option}</option>)}</select>
@@ -233,8 +256,21 @@ export default function DataManager({ type }: { type: string }) {
           <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4"><button onClick={save} disabled={loading || !Object.keys(form).length || Boolean(jsonError)} className="rounded-xl bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#14110a] transition hover:bg-[#efd779] disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Ajouter à la plateforme"}</button><button onClick={() => { setEditing(null); setForm({}); setEditorValue(""); setJsonError(""); setError(""); setSuccess(""); }} className="rounded-xl px-4 py-2.5 text-sm text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">Réinitialiser</button></div>
         </section>
 
-        <aside className="max-h-[70vh] overflow-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"><div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-semibold text-slate-900">Éléments</h3><span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-xs text-slate-500">{items.length}</span></div>{items.length === 0 && !loading && <p className="rounded-xl border border-dashed border-slate-200 px-3 py-8 text-center text-xs text-slate-500">Aucun élément. Ajoutez le premier pour commencer.</p>}<ul className="space-y-2">{items.map((item) => <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-2.5"><button onClick={() => startEdit(item)} className="min-w-0 flex-1 truncate text-left text-sm text-slate-700 hover:text-slate-900">{item.title || item.name || item.id}</button><div className="flex shrink-0 gap-1"><button onClick={() => startEdit(item)} aria-label={`Modifier ${item.title || item.name || "cet élément"}`} className="rounded-lg px-2 py-1 text-xs text-slate-700 hover:bg-slate-100">Modifier</button><button onClick={() => remove(item.id)} aria-label={`Supprimer ${item.title || item.name || "cet élément"}`} className="rounded-lg px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">Supprimer</button></div></li>)}</ul></aside>
+        <aside className="max-h-[70vh] overflow-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"><div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-semibold text-slate-900">Éléments</h3><span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-xs text-slate-500">{items.length}</span></div>{items.length === 0 && !loading && <p className="rounded-xl border border-dashed border-slate-200 px-3 py-8 text-center text-xs text-slate-500">Aucun élément. Ajoutez le premier pour commencer.</p>}<ul className="space-y-2">{items.map((item) => <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-2.5"><button onClick={() => startEdit(item)} className="min-w-0 flex-1 truncate text-left text-sm text-slate-700 hover:text-slate-900">{item.title || item.name || item.id}</button><div className="flex shrink-0 gap-1"><button onClick={() => startEdit(item)} aria-label={`Modifier ${item.title || item.name || "cet élément"}`} className="rounded-lg px-2 py-1 text-xs text-slate-700 hover:bg-slate-100">Modifier</button><button onClick={() => setPendingDelete(item)} aria-label={`Supprimer ${item.title || item.name || "cet élément"}`} className="rounded-lg px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">Supprimer</button></div></li>)}</ul></aside>
       </div>
+      {pendingDelete && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#07111f]/70 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setPendingDelete(null); }}>
+        <section role="alertdialog" aria-modal="true" aria-labelledby="delete-confirm-title" aria-describedby="delete-confirm-description" className="relative w-full max-w-md rounded-2xl border border-[#d4af37]/25 bg-[#0b1827] p-6 text-slate-100 shadow-2xl shadow-black/40 sm:p-7">
+          <button type="button" onClick={() => setPendingDelete(null)} aria-label="Fermer" className="absolute right-4 top-4 rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-white"><X size={18} /></button>
+          <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-rose-300/15 bg-rose-400/10 text-rose-300"><AlertTriangle size={22} aria-hidden="true" /></div>
+          <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#d4af37]">Confirmation TLC</p>
+          <h3 id="delete-confirm-title" className="mt-2 text-xl font-semibold text-white">Supprimer cet élément ?</h3>
+          <p id="delete-confirm-description" className="mt-2 break-words text-sm leading-6 text-slate-300">« {String(pendingDelete.title || pendingDelete.name || pendingDelete.id || "Élément sans nom")} » sera retiré de cette collection. Cette action est définitive.</p>
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button ref={cancelDeleteRef} type="button" onClick={() => setPendingDelete(null)} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/5">Garder cet élément</button>
+            <button type="button" onClick={() => void removePending()} disabled={loading} className="rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-600 disabled:cursor-wait disabled:opacity-60">{loading ? "Suppression…" : "Supprimer définitivement"}</button>
+          </div>
+        </section>
+      </div>}
     </div>
   );
 }
