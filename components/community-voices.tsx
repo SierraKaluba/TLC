@@ -1,43 +1,53 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Quote } from "lucide-react";
+import exampleData from "@/data/community-voices.json";
 import "./official-work.css";
 
-const pythonText = "J\u2019aimerais contribuer \u00e0 tllib c\u00f4t\u00e9 Python. Participer aux tests ou \u00e0 la documentation serait d\u00e9j\u00e0 une mani\u00e8re d\u2019apprendre tout en faisant avancer le projet.";
-const studentText = "\u00c0 l\u2019universit\u00e9, j\u2019ai surtout appris \u00e0 utiliser des mod\u00e8les existants. Tradition Learning m\u2019int\u00e9resse parce qu\u2019on peut aussi r\u00e9fl\u00e9chir \u00e0 la fa\u00e7on dont une IA apprend et transmet ses acquis.";
-const researchText = "Je voudrais travailler sur la partie scientifique : comprendre les relations entre les participants, les formaliser et pr\u00e9parer des exp\u00e9riences qui permettent de les \u00e9tudier.";
+type Voice = { id?: string; name: string; profile: string; text: string };
 
-const voices = [
-  { text: pythonText, profile: "D\u00e9veloppeuse Python", initials: "K" },
-  { text: studentText, profile: "Chercheur en informatique", initials: "B" },
-  { text: researchText, profile: "Chercheur en IA", initials: "K" },
-] as const;
-
-const people = ["Kaluba", "Benwiz", "Kasanga", "Kasamba", "Ngala-Mulume", "Mutombo", "Musobokwela", "Katombe"] as const;
+const examples: Voice[] = exampleData;
 
 export default function CommunityVoices() {
+  const [voices, setVoices] = useState(examples);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/data/community-voices", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const data: unknown = await response.json();
+        if (!Array.isArray(data)) return null;
+        return data.filter((item): item is Voice => typeof item === "object" && item !== null && !Array.isArray(item)
+          && typeof item.name === "string" && typeof item.profile === "string" && typeof item.text === "string");
+      })
+      .then((data) => { if (active && data !== null) setVoices(data); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
   return (
     <section className="section tlc-voices" aria-labelledby="tlc-voices-title">
       <div className="container">
         <div className="section-head">
           <span className="eyebrow">PARCOURS ILLUSTRATIFS</span>
-          <h2 className="section-title" id="tlc-voices-title">{"Des raisons diff\u00e9rentes de rejoindre TLC."}</h2>
-          <p className="section-copy">{"Recherche, programmation,\u00a0\u00e9tudes : chacun peut trouver une fa\u00e7on de participer aux travaux de la communaut\u00e9."}</p>
+          <h2 className="section-title" id="tlc-voices-title">Des raisons différentes de rejoindre TLC.</h2>
+          <p className="section-copy">Recherche, programmation, études : chacun peut trouver une façon de participer aux travaux de la communauté.</p>
         </div>
-        <div className="tlc-voices-window"><div className="tlc-voices-track">
-          {[...people, ...people].map((name, index) => {
-            const voice = voices[index % voices.length];
-            return (
-              <article className="tlc-voice-card" key={`${name}-${index}`} aria-hidden={index >= people.length}>
-                <Quote size={25} aria-hidden="true" className="tlc-voice-quote-icon" />
-                <blockquote>{"\u00ab "}{voice.text}{" \u00bb"}</blockquote>
-                <div className="tlc-voice-person">
-                  <span className="tlc-voice-initial" aria-hidden="true">{name.slice(0, 1)}</span>
-                  <div><strong>{name}</strong><span>{voice.profile}</span></div>
-                </div>
-              </article>
-            );
-          })}
-        </div></div>
-        <p className="tlc-voices-note">Témoignages fictifs illustrant différents profils de participation.</p>
+        {voices.length > 0 && <div className="tlc-voices-window"><div className="tlc-voices-track">
+          {[...voices, ...voices].map((voice, index) => (
+            <article className="tlc-voice-card" key={`${voice.id || voice.name}-${index}`} aria-hidden={index >= voices.length}>
+              <Quote size={25} aria-hidden="true" className="tlc-voice-quote-icon" />
+              <blockquote>« {voice.text} »</blockquote>
+              <div className="tlc-voice-person">
+                <span className="tlc-voice-initial" aria-hidden="true">{voice.name.trim().slice(0, 1).toUpperCase()}</span>
+                <div><strong>{voice.name}</strong><span>{voice.profile}</span></div>
+              </div>
+            </article>
+          ))}
+        </div></div>}
+        <p className="tlc-voices-note">Les exemples de parcours affichés ici peuvent être modifiés depuis l’administration.</p>
       </div>
     </section>
   );

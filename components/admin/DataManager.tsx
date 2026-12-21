@@ -19,6 +19,7 @@ const TEMPLATES: Record<string, { title: string; expected: string; tips: string[
   "open-calls": { title: "Appels ouverts", expected: "Titre et description requis.", tips: ["Choisissez un niveau d’urgence."], template: { title: "", description: "", urgency: "medium" } },
   discussions: { title: "Discussions", expected: "Sujet requis.", tips: ["Les messages initiaux sont facultatifs."], template: { title: "", messages: [] } },
   news: { title: "Actualit\u00e9s", expected: "Titre, r\u00e9sum\u00e9, contenu et statut requis. Seules les actualit\u00e9s publi\u00e9es sont visibles sur le site.", tips: ["Enregistrez un brouillon pour pr\u00e9parer une publication."], template: { title: "", excerpt: "", body: "", category: "Actualit\u00e9", coverImage: "", publishedAt: new Date().toISOString().slice(0, 10), status: "draft" } },
+  "community-voices": { title: "Raisons de rejoindre TLC", expected: "Chaque fiche présente un profil et sa manière de participer à TLC.", tips: ["N’utilisez que des témoignages autorisés ou présentez-les clairement comme des exemples."], template: { name: "", profile: "", text: "" } },
 };
 
 const FIELDS: Record<string, Field[]> = {
@@ -63,13 +64,18 @@ const FIELDS: Record<string, Field[]> = {
     { key: "coverImage", label: "Image de couverture", type: "image" },
     { key: "status", label: "Publication", type: "select", options: ["draft", "published"] },
   ],
+  "community-voices": [
+    { key: "name", label: "Nom ou pseudonyme" },
+    { key: "profile", label: "Profil / domaine" },
+    { key: "text", label: "Raison de participer", type: "textarea" },
+  ],
 };
 
 const REQUIRED_FIELDS: Record<string, string[]> = {
   contributors: ["name", "github"], profiles: ["name", "role"], projects: ["title"],
   events: ["title", "date", "type"], resources: ["title", "category"],
   experiments: ["title"], "open-calls": ["title", "description"], discussions: ["title"],
-  news: ["title", "excerpt", "body", "status"],
+  news: ["title", "excerpt", "body", "status"], "community-voices": ["name", "profile", "text"],
 };
 
 const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-amber-500 focus:ring-2 focus:ring-amber-100";

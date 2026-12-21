@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, BookOpen, CalendarDays, FlaskConical, FolderKanban, Layers3, MessageSquare, Newspaper, Radio, Users, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, FlaskConical, FolderKanban, Layers3, MessageSquare, Newspaper, Radio, Users, Quote, type LucideIcon } from "lucide-react";
 
 type Entry = { key: string; title: string; description: string; href: string; icon: LucideIcon; publicPage?: string };
 const groups: { title: string; note: string; entries: Entry[] }[] = [
@@ -12,6 +12,7 @@ const groups: { title: string; note: string; entries: Entry[] }[] = [
     { key: "events", title: "Evenements", description: "Rendez-vous et agenda communautaire.", href: "/admin/data/events", icon: CalendarDays, publicPage: "/events" },
     { key: "resources", title: "Publications et tllib", description: "Catalogue des articles, jeux de donnees et logiciels.", href: "/admin/data/resources", icon: BookOpen, publicPage: "/resources" },
     { key: "news", title: "Actualites", description: "Articles publies sur le blog TLC.", href: "/admin/data/news", icon: Newspaper, publicPage: "/blog" },
+    { key: "community-voices", title: "Raisons de rejoindre", description: "Profils et motivations affichés sur l’accueil.", href: "/admin/data/community-voices", icon: Quote, publicPage: "/home" },
   ] },
   { title: "Communaute et recherche", note: "Donnees de travail et de participation.", entries: [
     { key: "profiles", title: "Profils communautaires", description: "Roles, competences et participation des membres.", href: "/admin/data/profiles", icon: Users },

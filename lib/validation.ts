@@ -33,6 +33,7 @@ const validators: Record<string, (value: DataRecord) => string | null> = {
   "open-calls": (value) => requiredString(value.title, "title", 160) || requiredString(value.description, "description", 2000),
   discussions: (value) => requiredString(value.title, "title", 160),
   news: (value) => requiredString(value.title, "title", 180) || requiredString(value.excerpt, "excerpt", 500) || requiredString(value.body, "body", 20000) || requiredString(value.status, "status", 20) || (value.status !== "draft" && value.status !== "published" ? "status must be draft or published" : null),
+  "community-voices": (value) => requiredString(value.name, "name", 120) || requiredString(value.profile, "profile", 160) || requiredString(value.text, "text", 1200),
 };
 
 export function validateDataRecord(collection: string, value: unknown): ValidationResult<DataRecord> {

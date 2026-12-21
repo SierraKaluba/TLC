@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, BookOpen, CalendarDays, LayoutDashboard, LogOut, Newspaper, Users, Layers3 } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, LayoutDashboard, LogOut, Newspaper, Users, Layers3, Quote } from "lucide-react";
 
 const navigation = [
   { href: "/admin", label: "Vue d'ensemble", icon: LayoutDashboard },
@@ -13,6 +13,7 @@ const navigation = [
   { href: "/admin/data/projects", label: "Projets", icon: Layers3 },
   { href: "/admin/data/events", label: "Événements", icon: CalendarDays },
   { href: "/admin/data/resources", label: "Publications", icon: BookOpen },
+  { href: "/admin/data/community-voices", label: "Raisons de rejoindre", icon: Quote },
   { href: "/admin/data", label: "Toutes les collections", icon: Layers3 },
 ] as const;
 

@@ -4,8 +4,9 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 
 type SeedRecord = Record<string, unknown> & { id?: unknown };
-const seedCollections = ["contributors", "profiles", "projects", "events", "resources", "experiments", "open-calls", "discussions", "news"];
+const seedCollections = ["contributors", "profiles", "projects", "events", "resources", "experiments", "open-calls", "discussions", "news", "community-voices"];
 const seedMigration = "json-seed-v1";
+const communityVoicesMigration = "community-voices-seed-v1";
 let client: ReturnType<typeof postgres> | undefined;
 let initialization: Promise<void> | undefined;
 
@@ -40,25 +41,42 @@ async function initializeDatabase() {
     applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`;
   const migration = await sql`SELECT name FROM tlc_migrations WHERE name = ${seedMigration}`;
-  if (migration.length) return;
-
   const dataDirectory = path.join(process.cwd(), "data");
-  for (const collection of seedCollections) {
-    const filePath = path.join(dataDirectory, `${collection}.json`);
-    if (!fs.existsSync(filePath)) continue;
-    let parsed: unknown;
-    try { parsed = JSON.parse(fs.readFileSync(filePath, "utf8")); } catch { continue; }
-    if (!Array.isArray(parsed)) continue;
-    const records = (parsed as unknown[])
-      .filter((item): item is SeedRecord => Boolean(item) && typeof item === "object" && !Array.isArray(item))
-      .map((item) => ({ ...item, id: typeof item.id === "string" && item.id ? item.id : randomUUID() }));
-    if (!records.length) continue;
-    await sql`INSERT INTO records (collection, id, data)
-      SELECT ${collection}, item->>'id', item
-      FROM jsonb_array_elements(${sql.json(records)}::jsonb) AS item
-      ON CONFLICT (collection, id) DO NOTHING`;
+  if (!migration.length) {
+    for (const collection of seedCollections) {
+      const filePath = path.join(dataDirectory, `${collection}.json`);
+      if (!fs.existsSync(filePath)) continue;
+      let parsed: unknown;
+      try { parsed = JSON.parse(fs.readFileSync(filePath, "utf8")); } catch { continue; }
+      if (!Array.isArray(parsed)) continue;
+      const records = (parsed as unknown[])
+        .filter((item): item is SeedRecord => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+        .map((item) => ({ ...item, id: typeof item.id === "string" && item.id ? item.id : randomUUID() }));
+      if (!records.length) continue;
+      await sql`INSERT INTO records (collection, id, data)
+        SELECT ${collection}, item->>'id', item FROM jsonb_array_elements(${sql.json(records)}::jsonb) AS item
+        ON CONFLICT (collection, id) DO NOTHING`;
+    }
+    await sql`INSERT INTO tlc_migrations (name) VALUES (${seedMigration}) ON CONFLICT (name) DO NOTHING`;
   }
-  await sql`INSERT INTO tlc_migrations (name) VALUES (${seedMigration}) ON CONFLICT (name) DO NOTHING`;
+
+  const voicesMigration = await sql`SELECT name FROM tlc_migrations WHERE name = ${communityVoicesMigration}`;
+  if (!voicesMigration.length) {
+    const filePath = path.join(dataDirectory, "community-voices.json");
+    if (fs.existsSync(filePath)) {
+      let parsed: unknown;
+      try { parsed = JSON.parse(fs.readFileSync(filePath, "utf8")); } catch { parsed = null; }
+      if (Array.isArray(parsed)) {
+        const records = (parsed as unknown[])
+          .filter((item): item is SeedRecord => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+          .map((item) => ({ ...item, id: typeof item.id === "string" && item.id ? item.id : randomUUID() }));
+        if (records.length) await sql`INSERT INTO records (collection, id, data)
+          SELECT 'community-voices', item->>'id', item FROM jsonb_array_elements(${sql.json(records)}::jsonb) AS item
+          ON CONFLICT (collection, id) DO NOTHING`;
+      }
+    }
+    await sql`INSERT INTO tlc_migrations (name) VALUES (${communityVoicesMigration}) ON CONFLICT (name) DO NOTHING`;
+  }
 }
 
 async function ensureDatabase() {

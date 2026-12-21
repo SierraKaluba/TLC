@@ -1,0 +1,20 @@
+[
+  {
+    "id": "voice-python",
+    "name": "Profil Python",
+    "profile": "Développement Python",
+    "text": "J’aimerais contribuer à tllib côté Python. Participer aux tests ou à la documentation serait une manière d’apprendre tout en faisant avancer le projet."
+  },
+  {
+    "id": "voice-student",
+    "name": "Profil étudiant",
+    "profile": "Études en informatique",
+    "text": "Tradition Learning m’intéresse parce qu’on peut réfléchir à la façon dont une IA apprend et transmet ses acquis, pas seulement utiliser des modèles existants."
+  },
+  {
+    "id": "voice-research",
+    "name": "Profil recherche",
+    "profile": "Recherche en IA",
+    "text": "Je voudrais contribuer à la partie scientifique : comprendre les relations entre les participants, les formaliser et préparer des expériences pour les étudier."
+  }
+]
