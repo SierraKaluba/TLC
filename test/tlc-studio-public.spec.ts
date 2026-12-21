@@ -40,9 +40,12 @@ describe("TL Studio — présentation publique d'un produit en conception", () =
     expect(home).not.toContain('window.location.href = "mailto:tlccommunitymanager2@gmail.com');
   });
 
-  it("conserve les voix illustratives explicitement identifiées", () => {
+  it("charge les parcours administrables et identifie les témoignages publiés", () => {
     const voices = source("components/community-voices.tsx");
-    expect(voices).toContain("Témoignages fictifs");
-    expect((voices.match(/initials: /g) ?? []).length).toBe(3);
+    const examples: unknown = JSON.parse(source("data/community-voices.json"));
+    expect(examples).toHaveLength(3);
+    expect(voices).toContain('fetch("/api/data/community-voices"');
+    expect(voices).toContain("Parcours illustratifs ou témoignages publiés avec l’accord de leurs auteurs.");
+    expect(voices).toContain("voice.name.trim().slice(0, 1).toUpperCase()");
   });
 });

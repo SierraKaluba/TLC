@@ -47,7 +47,7 @@ export default function CommunityVoices() {
             </article>
           ))}
         </div></div>}
-        <p className="tlc-voices-note">Les exemples de parcours affichés ici peuvent être modifiés depuis l’administration.</p>
+        <p className="tlc-voices-note">Parcours illustratifs ou témoignages publiés avec l’accord de leurs auteurs. Le contenu peut être modifié depuis l’administration.</p>
       </div>
     </section>
   );
