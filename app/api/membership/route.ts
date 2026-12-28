@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { appendRecord, deleteRecord } from "@/lib/database";
 import { memberId } from "@/lib/member-auth";
 import { sendMembershipVerificationEmail } from "@/lib/membership-email";
+import { isSameRequestOrigin, requestOrigin } from "@/lib/request-origin";
 import { publicMember, validateMembershipCardInput, type MemberAccount } from "@/lib/membership";
 import { checkRateLimit, recordRateLimitFailure } from "@/lib/rate-limit";
 
@@ -10,7 +11,7 @@ const LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 };
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin)
+  if (origin && !isSameRequestOrigin(request, origin))
     return Response.json({ error: "Origine refusée." }, { status: 403 });
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return Response.json({ error: "Format invalide." }, { status: 415 });
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
   try {
     await appendRecord("membership-accounts", account, "member");
     try {
-      await sendMembershipVerificationEmail(account, verificationToken, new URL(request.url).origin);
+      await sendMembershipVerificationEmail(account, verificationToken, requestOrigin(request));
     } catch {
       await deleteRecord("membership-accounts", account.id).catch(() => false);
       return Response.json({ error: "L’e-mail de confirmation n’a pas pu être envoyé. Réessayez plus tard ou contactez TLC." }, { status: 503 });

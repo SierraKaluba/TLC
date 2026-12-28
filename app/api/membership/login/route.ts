@@ -1,5 +1,6 @@
 import { readCollection } from "@/lib/database";
 import { memberId, memberSessionCookie, verifyMemberPassword } from "@/lib/member-auth";
+import { isSameRequestOrigin } from "@/lib/request-origin";
 import { type MemberAccount, publicMember } from "@/lib/membership";
 import { checkRateLimit, recordRateLimitFailure, clearRateLimit } from "@/lib/rate-limit";
 
@@ -8,7 +9,7 @@ const LIMIT = { limit: 5, windowMs: 15 * 60 * 1000 };
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return Response.json({ error: "Origine refusée." }, { status: 403 });
+  if (origin && !isSameRequestOrigin(request, origin)) return Response.json({ error: "Origine refusée." }, { status: 403 });
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const key = `member-login:${ip}`;
   const limit = checkRateLimit(key, LIMIT);
