@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { appendRecord, deleteRecord } from "@/lib/database";
 import { memberId } from "@/lib/member-auth";
 import { sendMembershipVerificationEmail } from "@/lib/membership-email";
-import { isSameRequestOrigin, requestOrigin } from "@/lib/request-origin";
+import { isSameRequestOrigin, membershipEmailOrigin } from "@/lib/request-origin";
 import { publicMember, validateMembershipCardInput, type MemberAccount } from "@/lib/membership";
 import { checkRateLimit, recordRateLimitFailure } from "@/lib/rate-limit";
 
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   try {
     await appendRecord("membership-accounts", account, "member");
     try {
-      await sendMembershipVerificationEmail(account, verificationToken, requestOrigin(request));
+      await sendMembershipVerificationEmail(account, verificationToken, membershipEmailOrigin(request));
     } catch {
       await deleteRecord("membership-accounts", account.id).catch(() => false);
       return Response.json({ error: "L’e-mail de confirmation n’a pas pu être envoyé. Réessayez plus tard ou contactez TLC." }, { status: 503 });

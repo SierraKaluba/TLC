@@ -12,6 +12,26 @@ export function requestOrigin(request: Request) {
   }
 }
 
+export function membershipEmailOrigin(request: Request) {
+  const configuredSiteUrl = process.env.SITE_URL?.trim();
+  if (configuredSiteUrl) {
+    try {
+      const url = new URL(configuredSiteUrl);
+      if (url.protocol === "https:" || url.protocol === "http:") return url.origin;
+    } catch {
+      // Ignore an invalid optional SITE_URL and use the request host below.
+    }
+  }
+
+  const origin = requestOrigin(request);
+  const url = new URL(origin);
+  const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (hostname !== "0.0.0.0" && hostname !== "::") return origin;
+
+  if (process.env.NODE_ENV === "production") return "https://traditionlearning.org";
+  return `http://localhost:${url.port || "3000"}`;
+}
+
 export function isSameRequestOrigin(request: Request, origin: string) {
   try {
     return new URL(origin).origin === requestOrigin(request);
