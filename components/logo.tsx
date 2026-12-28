@@ -16,7 +16,7 @@ export const Logo = ({ className, uniColor, size = "lg" }: { className?: string;
     return (
         <div className="inline-flex items-center justify-center bg-white rounded-lg px-3 py-2">
             <Image
-                src="/logotlc.jpeg"
+                src="/Logo%20TLC%20d%E2%80%99intelligence%20dor%C3%A9e.png"
                 alt="TLC"
                 width={80}
                 height={80}
@@ -35,7 +35,7 @@ export const LogoIcon = ({ className, uniColor, size = "sm" }: { className?: str
     return (
         <div className="inline-flex items-center justify-center bg-white rounded-lg p-2">
             <Image
-                src="/logotlc.jpeg"
+                src="/Logo%20TLC%20d%E2%80%99intelligence%20dor%C3%A9e.png"
                 alt="TLC"
                 width={80}
                 height={80}

@@ -27,7 +27,7 @@ describe("Trois projets publics de TLC", () => {
 
   it("ne confond plus les membres de TLC avec une plateforme", () => {
     const home = source("components/reference-home.tsx");
-    expect(home).toContain('"80+","Membres de TLC"');
+    expect(home).toContain('["membership-count","Membres de TLC"]');
     expect(home).toContain('"3","Axes de recherche et produits"');
     expect(home).not.toContain("Membres du groupe TL Community");
     expect(home).not.toContain("Domaines spécifiés");

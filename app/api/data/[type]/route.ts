@@ -18,10 +18,14 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   const type = await resolveType(context);
   if (!type) return NextResponse.json({ error: "Unknown data type" }, { status: 404 });
   const records = await readCollection<DataRecord>(type);
-  const visibleRecords = type === "news" && !isAdminRequest(_request)
+  const isAdmin = isAdminRequest(_request);
+  const visibleRecords = type === "news" && !isAdmin
     ? records.filter((record) => record.status === "published")
     : records;
-  return NextResponse.json(visibleRecords);
+  const publicRecords = type === "community-voices" && !isAdmin
+    ? visibleRecords.map(({ consent: _consent, ...record }) => record)
+    : visibleRecords;
+  return NextResponse.json(publicRecords);
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {

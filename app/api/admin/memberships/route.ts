@@ -1,6 +1,7 @@
 import { isAdminRequest, unauthorizedResponse } from "@/lib/admin-auth";
 import { readCollection, updateRecord } from "@/lib/database";
 import { publicMember, type MemberAccount, type MemberStatus } from "@/lib/membership";
+import { sendMembershipDecisionEmail } from "@/lib/membership-email";
 
 export const runtime = "nodejs";
 
@@ -28,12 +29,18 @@ export async function PATCH(request: Request) {
     const accounts = await readCollection<MemberAccount>("membership-accounts");
     const account = accounts.find(item => item.id === id);
     if (!account) return Response.json({ error: "Demande introuvable." }, { status: 404 });
+    if (status === "approved" && !account.emailVerifiedAt)
+      return Response.json({ error: "Le membre doit confirmer son adresse e-mail avant l’acceptation." }, { status: 409 });
     const updated: MemberAccount = {
       ...account, status, reviewedAt: new Date().toISOString(), reviewNote: note || undefined,
     };
     if (!await updateRecord("membership-accounts", updated))
       return Response.json({ error: "Demande introuvable." }, { status: 404 });
-    return Response.json({ member: publicMember(updated) });
+    let emailSent = false;
+    if ((status === "approved" || status === "rejected") && updated.emailVerifiedAt) {
+      try { await sendMembershipDecisionEmail(updated); emailSent = true; } catch { emailSent = false; }
+    }
+    return Response.json({ member: publicMember(updated), emailSent });
   } catch {
     return Response.json({ error: "Impossible d’enregistrer la décision." }, { status: 503 });
   }

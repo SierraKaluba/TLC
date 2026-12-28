@@ -5,9 +5,10 @@ import { AlertTriangle, X } from "lucide-react";
 import ImportButton from "@/components/admin/ImportButton";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import FeedbackMessage from "@/components/feedback-message";
+import CommunityVoicePreview from "@/components/admin/CommunityVoicePreview";
 
 type RecordItem = { id?: string; title?: string; name?: string; [key: string]: unknown };
-type Field = { key: string; label: string; type?: "text" | "url" | "date" | "number" | "textarea" | "list" | "select" | "image"; options?: string[]; placeholder?: string };
+type Field = { key: string; label: string; type?: "text" | "url" | "date" | "number" | "textarea" | "list" | "select" | "image" | "checkbox"; options?: string[]; placeholder?: string };
 
 const TEMPLATES: Record<string, { title: string; expected: string; tips: string[]; template: RecordItem }> = {
   contributors: { title: "Contributeurs", expected: "Nom et URL GitHub requis. L’image est facultative.", tips: ["Utilisez une URL GitHub complète."], template: { name: "", github: "https://github.com/username", avatar: "" } },
@@ -19,7 +20,7 @@ const TEMPLATES: Record<string, { title: string; expected: string; tips: string[
   "open-calls": { title: "Appels ouverts", expected: "Titre et description requis.", tips: ["Choisissez un niveau d’urgence."], template: { title: "", description: "", urgency: "medium" } },
   discussions: { title: "Discussions", expected: "Sujet requis.", tips: ["Les messages initiaux sont facultatifs."], template: { title: "", messages: [] } },
   news: { title: "Actualit\u00e9s", expected: "Titre, r\u00e9sum\u00e9, contenu et statut requis. Seules les actualit\u00e9s publi\u00e9es sont visibles sur le site.", tips: ["Enregistrez un brouillon pour pr\u00e9parer une publication."], template: { title: "", excerpt: "", body: "", category: "Actualit\u00e9", coverImage: "", publishedAt: new Date().toISOString().slice(0, 10), status: "draft" } },
-  "community-voices": { title: "Raisons de rejoindre TLC", expected: "Chaque fiche présente un profil et sa manière de participer à TLC.", tips: ["N’utilisez que des témoignages autorisés ou présentez-les clairement comme des exemples."], template: { name: "", profile: "", text: "" } },
+  "community-voices": { title: "Raisons de rejoindre TLC", expected: "Chaque fiche pr\u00e9sente un profil et sa mani\u00e8re de participer \u00e0 TLC.", tips: ["Publiez uniquement un t\u00e9moignage, un nom et une photo avec l\u2019accord explicite de la personne."], template: { name: "", profile: "", text: "", avatar: "", consent: false } },
 };
 
 const FIELDS: Record<string, Field[]> = {
@@ -66,8 +67,10 @@ const FIELDS: Record<string, Field[]> = {
   ],
   "community-voices": [
     { key: "name", label: "Nom ou pseudonyme" },
-    { key: "profile", label: "Profil / domaine" },
-    { key: "text", label: "Raison de participer", type: "textarea" },
+    { key: "profile", label: "Profil / domaine (ex. \u00c9tudes en informatique)" },
+    { key: "text", label: "T\u00e9moignage ou raison de participer", type: "textarea", placeholder: "Pourquoi cette personne a-t-elle rejoint TLC ? Comment souhaite-t-elle contribuer ?" },
+    { key: "avatar", label: "Photo (facultative)", type: "image" },
+    { key: "consent", label: "J\u2019ai obtenu l\u2019accord explicite de cette personne pour publier son t\u00e9moignage et les informations ci-dessus.", type: "checkbox" },
   ],
 };
 
@@ -75,7 +78,7 @@ const REQUIRED_FIELDS: Record<string, string[]> = {
   contributors: ["name", "github"], profiles: ["name", "role"], projects: ["title"],
   events: ["title", "date", "type"], resources: ["title", "category"],
   experiments: ["title"], "open-calls": ["title", "description"], discussions: ["title"],
-  news: ["title", "excerpt", "body", "status"], "community-voices": ["name", "profile", "text"],
+  news: ["title", "excerpt", "body", "status"], "community-voices": ["name", "profile", "text", "consent"],
 };
 
 const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-amber-500 focus:ring-2 focus:ring-amber-100";
@@ -174,7 +177,8 @@ export default function DataManager({ type }: { type: string }) {
     if (jsonError) { setError(jsonError); return; }
     const missingField = (REQUIRED_FIELDS[type] ?? []).find((key) => {
       const value = form[key];
-      return typeof value !== "string" || !value.trim();
+      const field = FIELDS[type]?.find((item) => item.key === key);
+      return field?.type === "checkbox" ? value !== true : typeof value !== "string" || !value.trim();
     });
     if (missingField) {
       const label = FIELDS[type]?.find((field) => field.key === missingField)?.label ?? missingField;
@@ -236,18 +240,20 @@ export default function DataManager({ type }: { type: string }) {
 
           {FIELDS[type] ? <div className="grid gap-4 sm:grid-cols-2">{FIELDS[type].map((field) => {
             const value = form[field.key];
-            const wide = field.type === "textarea" || field.type === "list" || field.type === "image";
+            const wide = field.type === "textarea" || field.type === "list" || field.type === "image" || field.type === "checkbox";
             const required = (REQUIRED_FIELDS[type] ?? []).includes(field.key);
             if (field.type === "image") return <div key={field.key} className={`block text-xs font-medium text-slate-500 ${wide ? "sm:col-span-2" : ""}`}>
               <span>{field.label}{required ? " *" : ""}</span>
               <ImageUploadField value={typeof value === "string" ? value : ""} onChange={(next) => updateField(field.key, next)} />
             </div>;
+            if (field.type === "checkbox") return <label key={field.key} className={`flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs leading-5 text-slate-700 ${wide ? "sm:col-span-2" : ""}`}><input type="checkbox" required={required} checked={value === true} onChange={(event) => updateField(field.key, event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4af37]" /><span>{field.label}{required ? " *" : ""}</span></label>;
             return <label key={field.key} className={`block text-xs font-medium text-slate-500 ${wide ? "sm:col-span-2" : ""}`}>{field.label}{required ? " *" : ""}
               {field.type === "textarea" || field.type === "list" ? <textarea rows={field.type === "list" ? 3 : 4} required={required} value={field.type === "list" ? (Array.isArray(value) ? value.join("\n") : "") : String(value ?? "")} onChange={(event) => updateField(field.key, field.type === "list" ? event.target.value.split(/[\n,]/).map((entry) => entry.trim()).filter(Boolean) : event.target.value)} placeholder={field.placeholder || (field.type === "list" ? "Un élément par ligne" : "")} className={inputClass} />
                 : field.type === "select" ? <select value={String(value ?? field.options?.[0] ?? "")} onChange={(event) => updateField(field.key, event.target.value)} className={inputClass}>{field.options?.map((option) => <option key={option} value={option} className="bg-white">{option}</option>)}</select>
                   : <input type={field.type || "text"} required={required} value={String(value ?? "")} onChange={(event) => updateField(field.key, field.type === "number" ? (event.target.value === "" ? "" : Number(event.target.value)) : event.target.value)} placeholder={field.placeholder} className={inputClass} />}
             </label>;
           })}</div> : <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Aucun formulaire standard n’est défini pour cette collection. Utilisez le JSON dans les options avancées.</p>}
+          {type === "community-voices" && <CommunityVoicePreview name={String(form.name ?? "")} profile={String(form.profile ?? "")} text={String(form.text ?? "")} avatar={typeof form.avatar === "string" ? form.avatar : ""} />}
 
           {type === "projects" && <div className="mt-5 rounded-xl border border-slate-200 p-4"><div className="mb-3 flex items-center justify-between"><div><h4 className="text-sm font-medium text-slate-700">Tâches du projet</h4><p className="mt-1 text-xs text-slate-500">Ajoutez les tâches et cochez celles qui sont terminées.</p></div><button type="button" onClick={() => addNested("tasks")} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100">Ajouter une tâche</button></div>
             {nestedRows("tasks").map((task, index) => <div key={String(task.id ?? index)} className="mb-2 flex items-center gap-2"><input aria-label="Titre de la tâche" value={String(task.title ?? "")} onChange={(event) => updateNested("tasks", index, "title", event.target.value)} placeholder="Description de la tâche" className={`${inputClass} mt-0`} /><label className="flex shrink-0 items-center gap-2 text-xs text-slate-500"><input type="checkbox" checked={Boolean(task.done)} onChange={(event) => updateNested("tasks", index, "done", event.target.checked)} className="accent-[#d4af37]" />Terminée</label><button type="button" aria-label="Retirer la tâche" onClick={() => removeNested("tasks", index)} className="rounded-lg px-2 py-2 text-slate-500 hover:bg-rose-50 hover:text-rose-700">×</button></div>)}

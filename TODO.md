@@ -13,7 +13,7 @@
 
 ## Priorité 2 — Interface utilisateur
 
-- [ ] Corriger tous les problèmes d’encodage : `Ã©`, `Ã`, `ðŸ`, etc.
+- [x] Imposer un encodage UTF-8 et ajouter un contr?le automatis? avant le build.
 - [ ] Remplacer les liens fictifs `#` du footer par de vraies destinations.
 - [x] Ajouter le lien GitHub officiel dans le footer.
 - [x] Corriger le slogan de la page d’accueil.

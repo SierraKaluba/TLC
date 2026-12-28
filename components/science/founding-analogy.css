@@ -49,6 +49,7 @@
 .tl-analogy-source svg{flex-shrink:0;margin-top:3px}
 .dark .tl-analogy-node--source{background:#152e55}
 .dark .tl-analogy-node--community{background:#0c3145;border-color:#23778b}
+.dark .tl-analogy-node:not(.tl-analogy-node--source):not(.tl-analogy-node--community){background:#1a2c43;color:#f3f0e8}
 .dark .tl-analogy-switch button.is-active{background:#294768}
 @media(max-width:1050px){.tl-analogy-grid{grid-template-columns:1fr 1fr}.tl-analogy-path:last-child{grid-column:1/-1}.tl-analogy-motif-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:690px){.tl-analogy-grid{grid-template-columns:1fr}.tl-analogy-path:last-child{grid-column:auto}.tl-analogy-path-heading{min-height:0}.tl-analogy-path{padding:22px}.tl-analogy-steps{margin-bottom:20px}.tl-analogy-motifs{padding:22px 17px}.tl-analogy-motif-grid{grid-template-columns:1fr 1fr;gap:10px}.tl-analogy-motif{padding:13px}.tl-analogy-conclusion{padding:20px;grid-template-columns:1fr;gap:8px}.tl-analogy-toolbar{align-items:flex-start}}
