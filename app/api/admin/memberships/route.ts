@@ -2,6 +2,7 @@ import { isAdminRequest, unauthorizedResponse } from "@/lib/admin-auth";
 import { readCollection, updateRecord } from "@/lib/database";
 import { publicMember, type MemberAccount, type MemberStatus } from "@/lib/membership";
 import { sendMembershipDecisionEmail } from "@/lib/membership-email";
+import { isSameRequestOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   if (!isAdminRequest(request)) return unauthorizedResponse();
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return Response.json({ error: "Origine refusée." }, { status: 403 });
+  if (origin && !isSameRequestOrigin(request, origin)) return Response.json({ error: "Origine refusée." }, { status: 403 });
   const body = await request.json().catch(() => null);
   const id = typeof body?.id === "string" ? body.id : "";
   const status = body?.status as MemberStatus;
