@@ -31,7 +31,7 @@ describe("TL Studio — présentation publique d'un produit en conception", () =
   it("présente TLC indépendamment de GitHub et WhatsApp", () => {
     const about = source("components/extended-pages.tsx");
     const home = source("components/reference-home.tsx");
-    expect(about).toContain("plus de 80 membres");
+    expect(about).toContain("<MemberCount /> membres");
     expect(about).toContain('href="/tl-studio"');
     expect(home).toContain("organisation scientifique à vocation internationale");
     expect(home).not.toContain("WhatsApp");

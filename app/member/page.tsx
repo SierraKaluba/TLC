@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PublicMember } from "@/lib/membership";
+import MembershipCard from "@/components/membership-card";
 import "../join/membership.css";
 
 const categoryLabels: Record<string, string> = {
@@ -37,6 +38,7 @@ export default function MemberAccount() {
 
   return <main className="tlc-member-area"><div className="new-container">
     {loading ? <p role="status">Ouverture de votre espace membre…</p> : member ? <div className="tlc-member-panel">
+      <MembershipCard member={member} />
       <span className="eyebrow">ESPACE MEMBRE TLC</span>
       <h1>Bienvenue, {member.name}</h1>
       <p>Votre adhésion à Tradition Learning Community est active.</p>
