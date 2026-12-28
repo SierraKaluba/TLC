@@ -7,6 +7,8 @@
   },
   "scripts": {
     "dev": "next dev",
+    "encoding:check": "node scripts/check-encoding.mjs",
+    "prebuild": "node scripts/check-encoding.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",

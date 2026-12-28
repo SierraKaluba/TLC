@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 type RequestKind = "join" | "event";
 type FormState = { name: string; email: string; phone: string; profile: string; organization: string; message: string; attendance: string };
 
-const communityEmail = "kalubasierra@gmail.com";
+const communityEmail = "traditionlearningcommunity@gmail.com";
 const communityWhatsApp = "243896675757";
 
 export default function RequestWizard({ kind, title, details, onClose }: { kind: RequestKind; title: string; details?: string; onClose: () => void }) {

@@ -43,7 +43,12 @@ export default function MembershipAdminPage() {
         const json = await response.json().catch(() => null);
         throw new Error(json?.error || "Décision non enregistrée.");
       }
-      setNotice(status === "approved" ? "Compte approuvé et accessible au membre." : status === "rejected" ? "Demande refusée." : "Demande remise en attente.");
+      const result = await response.json().catch(() => null);
+      setNotice(status === "approved"
+        ? (result?.emailSent ? "Membre accepté ; l’e-mail de confirmation a été envoyé." : "Membre accepté, mais l’e-mail n’a pas pu être envoyé.")
+        : status === "rejected"
+          ? (result?.emailSent ? "Demande refusée ; un e-mail a été envoyé." : "Demande refusée, mais l’e-mail n’a pas pu être envoyé.")
+          : "Demande remise en attente.");
       await load();
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Action indisponible."); }
     finally { setWorking(null); }
@@ -59,7 +64,7 @@ export default function MembershipAdminPage() {
       <p className="mt-2 max-w-3xl text-slate-600">Examinez les demandes et activez les comptes des membres. Ces informations restent réservées à l’administration.</p>
     </header>
     <div className="flex flex-wrap gap-2">
-      {([["pending",`En attente (${count("pending")})`],["approved",`Actifs (${count("approved")})`],["rejected",`Refusés (${count("rejected")})`],["all",`Tous (${applications.length})`]] as const).map(([value,label]) => <button key={value} onClick={() => setFilter(value)} className={`rounded-full px-4 py-2.5 text-sm font-semibold border ${filter===value?"bg-[#06142d] text-white border-[#06142d]":"bg-white border-slate-200 text-slate-800"}`}>{label}</button>)}
+      {([["pending",`En attente (${count("pending")})`],["approved",`Membres officiels (${count("approved")})`],["rejected",`Refusés (${count("rejected")})`],["all",`Tous (${applications.length})`]] as const).map(([value,label]) => <button key={value} onClick={() => setFilter(value)} className={`rounded-full px-4 py-2.5 text-sm font-semibold border ${filter===value?"bg-[#06142d] text-white border-[#06142d]":"bg-white border-slate-200 text-slate-800"}`}>{label}</button>)}
       <button onClick={() => void load()} disabled={loading} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm">Actualiser</button>
     </div>
     {error && <FeedbackMessage kind="error" message={error} />}
@@ -75,11 +80,12 @@ export default function MembershipAdminPage() {
           <p><strong>Pays :</strong> {item.country || "Non renseigné"}</p>
           {item.organization && <p><strong>Organisation :</strong> {item.organization}</p>}
           <p><strong>Demande :</strong> {new Date(item.createdAt).toLocaleDateString("fr-FR")}</p>
+          <p><strong>Adresse e-mail :</strong> {item.emailVerifiedAt ? "Vérifiée" : "À vérifier"}</p>
         </div>
         <p className="mt-3 text-sm"><strong>Participation :</strong> {item.interests.map(i => interestLabels[i] || i).join(", ")}</p>
         {item.message && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">{item.message}</p>}
         <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
-          {item.status!=="approved"&&<button disabled={working===item.id} onClick={() => void review(item.id,"approved")} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white">Accepter et activer le compte</button>}
+          {item.status!=="approved"&&<button disabled={working===item.id||!item.emailVerifiedAt} onClick={() => void review(item.id,"approved")} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white">{item.emailVerifiedAt?"Accepter et activer le compte":"En attente de vérification e-mail"}</button>}
           {item.status!=="rejected"&&<button disabled={working===item.id} onClick={() => void review(item.id,"rejected")} className="rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-800">Refuser</button>}
           {item.status!=="pending"&&<button disabled={working===item.id} onClick={() => void review(item.id,"pending")} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700">Mettre en attente</button>}
         </div>

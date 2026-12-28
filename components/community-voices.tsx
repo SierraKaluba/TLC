@@ -5,7 +5,7 @@ import { Quote } from "lucide-react";
 import exampleData from "@/data/community-voices.json";
 import "./official-work.css";
 
-type Voice = { id?: string; name: string; profile: string; text: string };
+type Voice = { id?: string; name: string; profile: string; text: string; avatar?: string };
 
 const examples: Voice[] = exampleData;
 
@@ -41,7 +41,7 @@ export default function CommunityVoices() {
               <Quote size={25} aria-hidden="true" className="tlc-voice-quote-icon" />
               <blockquote>« {voice.text} »</blockquote>
               <div className="tlc-voice-person">
-                <span className="tlc-voice-initial" aria-hidden="true">{voice.name.trim().slice(0, 1).toUpperCase()}</span>
+                {voice.avatar ? <img className="tlc-voice-initial object-cover" src={voice.avatar} alt="" /> : <span className="tlc-voice-initial" aria-hidden="true">{voice.name.trim().slice(0, 1).toUpperCase()}</span>}
                 <div><strong>{voice.name}</strong><span>{voice.profile}</span></div>
               </div>
             </article>

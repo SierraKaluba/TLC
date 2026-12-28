@@ -47,7 +47,7 @@ const isPublicationsActive = path === "/projects" || path?.startsWith("/projects
   return <header className="site-header">
     <nav className="site-nav" aria-label="Navigation principale">
       <Link href="/home" className="brand" onClick={closeMenus} aria-label="TLC, accueil">
-        <span className="brand-symbol"><Image src="/tlc-logo-hd.png" alt="" width={64} height={64}/></span><span className="brand-name"><strong>TLC</strong><small>TRADITION LEARNING COMMUNITY</small></span>
+        <span className="brand-symbol"><Image src="/Logo%20TLC%20d%E2%80%99intelligence%20dor%C3%A9e.png" alt="" width={64} height={64}/></span><span className="brand-name"><strong>TLC</strong><small>TRADITION LEARNING COMMUNITY</small></span>
       </Link>
       <button className="menu-toggle" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
       <div className={`nav-content${open ? " is-open" : ""}`}>

@@ -61,7 +61,7 @@ const CommunitySection = () => {
         {/* Image principale centrale */}
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-64 lg:w-96 z-30">
           <img
-            src="/logotlc.jpeg"
+            src="/Logo%20TLC%20d%E2%80%99intelligence%20dor%C3%A9e.png"
             alt="Communauté TLC"
             className="w-full h-64 lg:h-96 object-cover rounded-2xl shadow-2xl border-4 border-white/10"
           />

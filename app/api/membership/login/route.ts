@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   try {
     const accounts = await readCollection<MemberAccount>("membership-accounts");
     const account = accounts.find(x => x.id === memberId(email));
-    const valid = account && await verifyMemberPassword(password, account.passwordHash);
+    const valid = account && typeof account.passwordHash === "string" && await verifyMemberPassword(password, account.passwordHash);
     if (!valid) {
       recordRateLimitFailure(key, LIMIT);
       return Response.json({ error: "Identifiants incorrects." }, { status: 401 });

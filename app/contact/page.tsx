@@ -25,8 +25,8 @@ const ContactPage = () => {
             ou une autre forme de soutien.
           </p>
           <p className="mt-4 text-lg font-semibold text-[#062147] dark:text-white">
-            <a href="mailto:tlccommunitymanager2@gmail.com" className="text-primary">
-              tlccommunitymanager2@gmail.com
+            <a href="mailto:contact@traditionlearning.org" className="text-primary">
+              contact@traditionlearning.org
             </a>
           </p>
         </article>

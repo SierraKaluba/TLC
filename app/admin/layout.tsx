@@ -51,7 +51,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="admin-shell min-h-screen bg-[#f6f5f1] text-slate-900 lg:flex">
       <aside className="hidden w-[264px] shrink-0 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
         <Link href="/admin" className="mb-9 flex items-center gap-3 px-2">
-          <img src="/tlc-logo-hd.png" alt="TLC" className="h-11 w-11 rounded-xl border border-amber-100 bg-[#fbfaf7] object-contain p-1" />
+          <img src="/Logo%20TLC%20d%E2%80%99intelligence%20dor%C3%A9e.png" alt="TLC" className="h-11 w-11 rounded-xl border border-amber-100 bg-[#fbfaf7] object-contain p-1" />
           <span><span className="block text-sm font-bold tracking-wide">TLC <span className="text-[#a9822f]">STUDIO</span></span><span className="mt-0.5 block text-xs text-slate-500">Espace administration</span></span>
         </Link>
         <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Gestion du site</p>
@@ -79,7 +79,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-9">
           <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
-              <img src="/tlc-logo-hd.png" alt="" className="h-9 w-9 rounded-lg border border-amber-100 bg-[#fbfaf7] object-contain p-1 lg:hidden" />
+              <img src="/Logo%20TLC%20d%E2%80%99intelligence%20dor%C3%A9e.png" alt="" className="h-9 w-9 rounded-lg border border-amber-100 bg-[#fbfaf7] object-contain p-1 lg:hidden" />
               <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">TLC Studio</p><p className="truncate text-sm font-semibold text-slate-800">{current?.label || "Administration"}</p></div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
