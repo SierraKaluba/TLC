@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import { readCollection, updateRecord } from "@/lib/database";
 import type { MemberAccount } from "@/lib/membership";
+import { membershipEmailOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
 function result(request: Request, status: "success" | "invalid" | "expired") {
-  const url = new URL("/join", request.url);
+  const url = new URL("/join", membershipEmailOrigin(request));
   url.searchParams.set("emailVerification", status);
   return Response.redirect(url, 303);
 }

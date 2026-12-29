@@ -63,6 +63,7 @@ const isPublicationsActive = path === "/projects" || path?.startsWith("/projects
           {primaryLinks.slice(2).map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={path === href || path?.startsWith(href + "/") ? "active" : ""}>{label}</Link>)}
         </div>
         <div className="nav-actions">
+          <Link className="nav-member-link" href="/member/login" onClick={closeMenus}>Espace membre</Link>
           <Link className="button button-gold nav-cta" href="/join" onClick={closeMenus}>Rejoindre la communauté</Link>
           <button className="theme-switch" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")} aria-label={!themeReady ? "Changer le theme" : resolvedTheme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"}>{themeReady && resolvedTheme === "dark" ? <Sun/> : <Moon/>}</button>
         </div>

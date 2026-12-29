@@ -30,6 +30,17 @@ export async function sendMembershipVerificationEmail(member: MemberAccount, tok
   );
 }
 
+export async function sendMemberLoginLinkEmail(member: MemberAccount, token: string, baseUrl: string) {
+  const link = new URL(`/api/membership/login/verify?token=${encodeURIComponent(token)}`, baseUrl).toString();
+  const name = escapeHtml(member.name);
+  await sendEmail(
+    member.email,
+    "Votre lien de connexion TLC",
+    `Bonjour ${member.name},\n\nOuvrez ce lien pour vous connecter à votre espace membre TLC : ${link}\n\nCe lien est à usage unique et expire dans 15 minutes. Si vous n’avez pas demandé cette connexion, ignorez cet e-mail.`,
+    `<p>Bonjour ${name},</p><p>Ouvrez ce lien pour vous connecter à votre espace membre TLC :</p><p><a href="${link}">Ouvrir mon espace membre</a></p><p>Ce lien est à usage unique et expire dans 15 minutes. Si vous n’avez pas demandé cette connexion, ignorez cet e-mail.</p>`,
+  );
+}
+
 export async function sendMembershipDecisionEmail(member: MemberAccount) {
   const accepted = member.status === "approved";
   const subject = accepted ? "Votre adhésion TLC est acceptée" : "Mise à jour de votre demande TLC";

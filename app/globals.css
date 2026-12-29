@@ -214,6 +214,8 @@ body,main{font-size:16px;line-height:1.7}
   align-items:center;justify-content:center;gap:12px;box-shadow:0 4px 14px rgba(212,175,55,.16)
 }
 .site-header .nav-actions .nav-cta:hover{box-shadow:0 7px 22px rgba(212,175,55,.25)}
+.site-header .nav-actions .nav-member-link{color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap}
+.site-header .nav-actions .nav-member-link:hover{color:var(--gold-ink,#9a7620)}
 .site-header .nav-actions .nav-cta span{flex:0 0 auto}
 @media(max-width:700px){
   .home-content .contributors-home .contributor-avatar-stage{height:217px}

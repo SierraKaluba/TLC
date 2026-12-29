@@ -41,9 +41,16 @@ export type MemberAccount = Omit<MembershipInput, "password" | "consent"> & {
   emailVerifiedAt?: string;
   verificationTokenHash?: string;
   verificationExpiresAt?: string;
+  loginTokenHash?: string;
+  loginTokenExpiresAt?: string;
 };
 
-export type PublicMember = Omit<MemberAccount, "passwordHash" | "consentAt" | "verificationTokenHash" | "verificationExpiresAt">;
+export type PublicMember = Omit<MemberAccount, "passwordHash" | "consentAt" | "verificationTokenHash" | "verificationExpiresAt" | "loginTokenHash" | "loginTokenExpiresAt">;
+
+export function memberNumber(id: string, createdAt: string) {
+  const year = new Date(createdAt).getUTCFullYear();
+  return `TLC-${year}-${id.slice(0, 8).toUpperCase()}`;
+}
 
 function record(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === "object" && !Array.isArray(value)
@@ -115,10 +122,12 @@ export function validateMembershipCardInput(body: unknown):
   return { ok: true, value: { name, email, profile, country, organization, interests, message, profilePhoto, consent: true } };
 }
 export function publicMember(account: MemberAccount): PublicMember {
-  const { passwordHash: _secret, consentAt: _consent, verificationTokenHash: _token, verificationExpiresAt: _expires, ...safe } = account;
+  const { passwordHash: _secret, consentAt: _consent, verificationTokenHash: _token, verificationExpiresAt: _expires, loginTokenHash: _loginToken, loginTokenExpiresAt: _loginExpires, ...safe } = account;
   void _secret;
   void _consent;
   void _token;
   void _expires;
+  void _loginToken;
+  void _loginExpires;
   return safe;
 }

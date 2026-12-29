@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { memberProfiles, type PublicMember } from "@/lib/membership";
-
-function cardNumber(id: string, createdAt: string) {
-  const year = new Date(createdAt).getFullYear();
-  return `TLC-${year}-${id.slice(0, 8).toUpperCase()}`;
-}
+import { memberNumber, memberProfiles, type PublicMember } from "@/lib/membership";
 
 function membershipRole(profile: string) {
   return memberProfiles.find((item) => item.value === profile)?.label ?? profile;
@@ -54,7 +49,7 @@ export default function MembershipCard({ member }: { member: PublicMember }) {
             <p><span>Nom</span><strong>{member.name}</strong></p>
             <p><span>Email</span><strong>{member.email}</strong></p>
             <p><span>Rôle</span><strong>{membershipRole(member.profile)}</strong></p>
-            <p><span>N° membre</span><strong>{cardNumber(member.id, member.createdAt)}</strong></p>
+            <p><span>N° membre</span><strong>{memberNumber(member.id, member.createdAt)}</strong></p>
             <p><span>Date d’adhésion</span><strong>{date}</strong></p>
           </div>
           <div className="tlc-member-card-portrait" aria-hidden="true">{member.profilePhoto ? <img src={member.profilePhoto} alt="" /> : <span>{initials || "TLC"}</span>}</div>

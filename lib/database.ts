@@ -122,6 +122,17 @@ export async function updateRecord<T extends { id: string }>(collection: string,
   return rows.length > 0;
 }
 
+export async function consumeMemberLoginToken(tokenHash: string): Promise<{ id: string; status: string; emailVerifiedAt?: string } | null> {
+  await ensureDatabase();
+  const rows = await getClient()`UPDATE records
+    SET data = jsonb_set(jsonb_set(data, '{loginTokenHash}', 'null'::jsonb), '{loginTokenExpiresAt}', 'null'::jsonb), updated_at = NOW()
+    WHERE collection = 'membership-accounts'
+      AND data->>'loginTokenHash' = ${tokenHash}
+      AND (data->>'loginTokenExpiresAt')::timestamptz > NOW()
+    RETURNING data->>'id' AS id, data->>'status' AS status, data->>'emailVerifiedAt' AS "emailVerifiedAt"`;
+  return rows[0] ? rows[0] as { id: string; status: string; emailVerifiedAt?: string } : null;
+}
+
 export async function deleteRecord(collection: string, id: string): Promise<boolean> {
   await ensureDatabase();
   const rows = await getClient()`DELETE FROM records WHERE collection = ${collection} AND id = ${id} RETURNING id`;

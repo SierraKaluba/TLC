@@ -13,7 +13,7 @@ export function requestOrigin(request: Request) {
 }
 
 export function membershipEmailOrigin(request: Request) {
-  const configuredSiteUrl = process.env.SITE_URL?.trim();
+  const configuredSiteUrl = process.env.SITE_URL?.trim() || process.env.URL_DU_SITE?.trim();
   if (configuredSiteUrl) {
     try {
       const url = new URL(configuredSiteUrl);
